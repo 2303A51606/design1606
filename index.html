@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design Patterns Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #fff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container space-y-8">
+        <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">Design Patterns in a Ride-Hailing App</h1>
+
+        <!-- Factory Method Section -->
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Factory Method Pattern</h2>
+            <p class="text-gray-600 mb-4">
+                The Factory Method creates objects dynamically, reducing the need for multiple <code>new</code> statements and centralizing creation logic.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <select id="rideType" class="flex-grow p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="mini">Mini</option>
+                    <option value="sedan">Sedan</option>
+                    <option value="suv">SUV</option>
+                    <option value="auto">Auto</option>
+                </select>
+                <button id="createRideBtn" class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition-colors">
+                    Create Ride
+                </button>
+            </div>
+            <div id="rideResult" class="mt-4 p-4 text-sm text-gray-700 bg-blue-50 rounded-lg border border-blue-200">
+                <span class="font-medium">Result:</span> Awaiting your selection...
+            </div>
+        </div>
+
+        <!-- Abstract Factory Section -->
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Abstract Factory Pattern</h2>
+            <p class="text-gray-600 mb-4">
+                The Abstract Factory creates families of related objects without specifying their concrete classes. Here, we create a vehicle and its compatible driver.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <select id="vehicleType" class="flex-grow p-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="car">Car</option>
+                    <option value="bike">Bike</option>
+                </select>
+                <button id="createVehicleBtn" class="w-full sm:w-auto px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition-colors">
+                    Create Vehicle & Driver
+                </button>
+            </div>
+            <div id="vehicleResult" class="mt-4 p-4 text-sm text-gray-700 bg-blue-50 rounded-lg border border-blue-200">
+                <span class="font-medium">Result:</span> Awaiting your selection...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === Factory Method Implementation ===
+
+        // Product Interface (or base class)
+        class Ride {
+            constructor(type) {
+                this.type = type;
+            }
+            getFare() {
+                throw new Error("This method must be overridden!");
+            }
+        }
+
+        // Concrete Products
+        class Mini extends Ride {
+            constructor() { super("Mini"); }
+            getFare() { return 15.00; }
+        }
+
+        class Sedan extends Ride {
+            constructor() { super("Sedan"); }
+            getFare() { return 20.00; }
+        }
+
+        class SUV extends Ride {
+            constructor() { super("SUV"); }
+            getFare() { return 30.00; }
+        }
+
+        class Auto extends Ride {
+            constructor() { super("Auto"); }
+            getFare() { return 10.00; }
+        }
+
+        // The Factory Method
+        class RideFactory {
+            static createRide(type) {
+                switch(type) {
+                    case "mini":
+                        return new Mini();
+                    case "sedan":
+                        return new Sedan();
+                    case "suv":
+                        return new SUV();
+                    case "auto":
+                        return new Auto();
+                    default:
+                        throw new Error("Invalid ride type.");
+                }
+            }
+        }
+
+        // Event listener for Factory Method
+        document.getElementById('createRideBtn').addEventListener('click', () => {
+            const selectedType = document.getElementById('rideType').value;
+            try {
+                const newRide = RideFactory.createRide(selectedType);
+                document.getElementById('rideResult').innerHTML = `<span class="font-medium">Result:</span> ${newRide.type} ride created. Fare: $${newRide.getFare().toFixed(2)}.`;
+            } catch (e) {
+                document.getElementById('rideResult').innerHTML = `<span class="font-medium">Error:</span> ${e.message}`;
+            }
+        });
+
+        // === Abstract Factory Implementation ===
+
+        // Abstract Products (interfaces)
+        class Vehicle {
+            getDescription() { throw new Error("This method must be overridden!"); }
+        }
+        class Driver {
+            getDetails() { throw new Error("This method must be overridden!"); }
+        }
+
+        // Concrete Products
+        class Car extends Vehicle {
+            getDescription() { return "A comfortable sedan car."; }
+        }
+        class Bike extends Vehicle {
+            getDescription() { return "A nimble motorcycle."; }
+        }
+        class CarDriver extends Driver {
+            getDetails() { return "John Doe, Rating: 4.9"; }
+        }
+        class BikeDriver extends Driver {
+            getDetails() { return "Jane Smith, Rating: 4.8"; }
+        }
+
+        // Abstract Factory
+        class AbstractVehicleFactory {
+            createVehicle() { throw new Error("This method must be overridden!"); }
+            createDriver() { throw new Error("This method must be overridden!"); }
+        }
+
+        // Concrete Factories
+        class CarFactory extends AbstractVehicleFactory {
+            createVehicle() { return new Car(); }
+            createDriver() { return new CarDriver(); }
+        }
+        class BikeFactory extends AbstractVehicleFactory {
+            createVehicle() { return new Bike(); }
+            createDriver() { return new BikeDriver(); }
+        }
+
+        // Event listener for Abstract Factory
+        document.getElementById('createVehicleBtn').addEventListener('click', () => {
+            const selectedType = document.getElementById('vehicleType').value;
+            let factory;
+            switch(selectedType) {
+                case "car":
+                    factory = new CarFactory();
+                    break;
+                case "bike":
+                    factory = new BikeFactory();
+                    break;
+                default:
+                    document.getElementById('vehicleResult').innerHTML = `<span class="font-medium">Error:</span> Invalid vehicle type.`;
+                    return;
+            }
+
+            const vehicle = factory.createVehicle();
+            const driver = factory.createDriver();
+            document.getElementById('vehicleResult').innerHTML = `<span class="font-medium">Result:</span>
+                Created a ${vehicle.getDescription()} with driver: ${driver.getDetails()}.`;
+        });
+    </script>
+
+</body>
+</html>
